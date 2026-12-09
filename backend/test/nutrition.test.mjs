@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { buildNutritionAlert } from '../src/services/nutrition.js';
+const G = ['grains', 'protein', 'dairy', 'fruits', 'vegetables'];
+const d = (n) => ({ groups: G.slice(0, n) });
+let r = buildNutritionAlert('Aarav', [d(5), d(5), d(5), d(5), d(5), d(5), d(5)], 20);
+assert.equal(r.has_alert, false);
+r = buildNutritionAlert('Aarav', [d(5), d(5), d(5), d(5), d(5), d(5), d(2)], 10);
+assert.equal(r.has_alert, false, 'no alert before evening');
+r = buildNutritionAlert('Aarav', [d(5), d(5), d(5), d(5), d(5), d(5), d(2)], 18);
+assert.equal(r.level, 'medium'); assert.ok(r.recommendations.some((x) => x.action === 'add'));
+r = buildNutritionAlert('Aarav', [d(5), d(5), d(5), d(2), d(3), d(2), d(3)], 18);
+assert.equal(r.level, 'high'); assert.ok(r.recommendations.length > 0 && r.disclaimer);
+assert.ok(r.recommendations.some((x) => x.action === 'increase' || x.action === 'add'));
+assert.ok(!/malnourish|diagnos|underweight/i.test(JSON.stringify(r).replace(/not medical advice or a health check/i, '')));
+console.log('nutrition tests ok');
